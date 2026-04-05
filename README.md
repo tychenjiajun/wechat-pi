@@ -1,12 +1,12 @@
 # Pi WeChat Agent Bridge
 
-A TypeScript tool that bridges WeChat messaging with Pi Network's AI coding agent, enabling natural language interaction with Pi through WeChat.
+A TypeScript tool that bridges WeChat messaging with Pi's AI coding agent, enabling natural language interaction through WeChat.
 
 ## Features
 
 - 🔐 Secure WeChat authentication via QR code
 - 💬 Natural language interaction through WeChat messages
-- 🤖 Integration with Pi Network's AI coding agent
+- 🤖 Integration with Pi's AI coding agent
 - 🧪 Comprehensive test coverage for message handling
 - 📦 Modern TypeScript build system with rolldown
 
@@ -18,7 +18,7 @@ npm install -g wechat-pi
 
 ## Quick Start
 
-This project provides a command-line interface to interact with Pi Network's AI coding agent through WeChat.
+This project provides a command-line interface to interact with Pi's AI coding agent through WeChat.
 
 ### Installation
 

@@ -1,12 +1,12 @@
 # Pi WeChat Agent Bridge
 
-一个将微信消息与Pi Network AI编码代理桥接的TypeScript工具，通过WeChat实现与Pi的自然语言交互。
+一个将微信消息与Pi的AI编码代理桥接的TypeScript工具，通过WeChat实现自然语言交互。
 
 ## 特性
 
 - 🔐 通过二维码进行安全的WeChat认证
 - 💬 通过WeChat消息进行自然语言交互
-- 🤖 与Pi Network AI编码代理集成
+- 🤖 与Pi的AI编码代理集成
 - 🧪 全面的测试覆盖
 - 📦 现代化的TypeScript构建系统
 
@@ -18,7 +18,7 @@ npm install pi-wechat-rpc
 
 ## 快速开始
 
-该项目提供了一个命令行界面，用于通过WeChat与Pi Network的AI编码代理进行交互。
+该项目提供了一个命令行界面，用于通过WeChat与Pi的AI编码代理进行交互。
 
 ### 安装
 
