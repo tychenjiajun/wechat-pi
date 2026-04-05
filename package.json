@@ -2,7 +2,7 @@
   "name": "wechat-pi",
   "version": "0.1.0",
   "type": "module",
-  "description": "Control Pi coding agent via WeChat",
+  "description": "WeChat bridge for Pi Network AI coding agent",
   "main": "dist/index.js",
   "bin": {
     "wechat-pi": "dist/cli.js"
@@ -18,12 +18,13 @@
     "test:watch": "vitest"
   },
   "keywords": [
-    "pi",
+    "pi-network",
     "wechat",
-    "ilink",
-    "bot",
-    "agent",
-    "coding-agent"
+    "ai-agent",
+    "coding",
+    "bridge",
+    "claude",
+    "chatgpt"
   ],
   "files": [
     "dist",
