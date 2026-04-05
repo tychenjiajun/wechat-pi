@@ -1,57 +1,73 @@
-# Pi WeChat RPC
+# Pi WeChat Agent Bridge
 
-A TypeScript library for interacting with Pi Network's WeChat integration through Remote Procedure Call (RPC) functionality.
+A TypeScript tool that bridges WeChat messaging with Pi Network's AI coding agent, enabling natural language interaction with Pi through WeChat.
 
 ## Features
 
-- 🔐 Secure authentication with Pi Network
-- 💬 WeChat integration and messaging
-- 🛠️ Type-safe RPC client implementation
-- 🧪 Comprehensive test coverage
-- 📦 Modern TypeScript build system
+- 🔐 Secure WeChat authentication via QR code
+- 💬 Natural language interaction through WeChat messages
+- 🤖 Integration with Pi Network's AI coding agent
+- 🧪 Comprehensive test coverage for message handling
+- 📦 Modern TypeScript build system with rolldown
 
 ## Installation
 
 ```bash
-npm install pi-wechat-rpc
+npm install -g wechat-pi
 ```
 
 ## Quick Start
 
-```typescript
-import { PiWeChatClient } from 'pi-wechat-rpc';
+This project provides a command-line interface to interact with Pi Network's AI coding agent through WeChat.
 
-const client = new PiWeChatClient({
-  appId: 'your-app-id',
-  secret: 'your-secret'
-});
+### Installation
 
-await client.login();
-const messages = await client.getMessages();
-console.log(messages);
+```bash
+npm install -g wechat-pi
 ```
 
-## Configuration
+### Usage
 
-The client can be configured with various options:
+1. **Start the bridge**:
+   ```bash
+   wechat-pi
+   ```
 
-```typescript
-const config = {
-  appId: 'your-app-id',
-  secret: 'your-secret',
-  timeout: 30000,
-  retryAttempts: 3
-};
+2. **Scan the QR code** with your WeChat app to authenticate
+
+3. **Send messages** directly in WeChat:
+   - Regular text: Ask questions or give coding instructions
+   - Shell commands: `!ls` - Execute terminal commands
+   - New session: `/new` - Start a fresh conversation
+   - Change model: `/model claude` - Switch AI models
+   - Compact session: `/compact` - Reduce token usage
+
+## Command Line Options
+
+```bash
+wechat-pi [options]
+
+Options:
+  --no-session    Disable session persistence
+  --session-dir   Directory for session storage
+  --work-dir      Working directory for the agent
+  --verbose       Enable verbose logging
+  --logout        Clear WeChat credentials and exit
+  --status        Show bridge status and exit
 ```
 
-## API Reference
+## Message Commands
 
-### Client Methods
+### Special Commands
 
-- `login()` - Authenticate with Pi Network
-- `getMessages()` - Retrieve WeChat messages
-- `sendMessage(to, message)` - Send a message
-- `logout()` - Disconnect from the service
+- `!command` - Execute shell commands
+- `/new` - Start a new conversation session
+- `/model [name]` - List or switch AI models
+- `/compact [args]` - Compact the conversation history
+
+### Regular Messages
+
+Send any text message to interact with the Pi AI agent. The agent will process your request and send responses back through WeChat.
 
 ## Development
 
