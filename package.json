@@ -1,0 +1,53 @@
+{
+  "name": "wechat-pi",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Control Pi coding agent via WeChat",
+  "main": "dist/index.js",
+  "bin": {
+    "wechat-pi": "dist/cli.js"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "rolldown -c rolldown.config.js",
+    "dev": "tsx src/cli.ts",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "check": "oxlint && oxfmt --check",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "pi",
+    "wechat",
+    "ilink",
+    "bot",
+    "agent",
+    "coding-agent"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "dependencies": {
+    "@mariozechner/pi-agent-core": "^0.65.0",
+    "@mariozechner/pi-ai": "^0.65.0",
+    "@mariozechner/pi-coding-agent": "latest",
+    "qrcode-terminal": "^0.12.0",
+    "yargs": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.2",
+    "@types/qrcode-terminal": "^0.12.2",
+    "@types/yargs": "^17.0.35",
+    "@vitest/coverage-v8": "^4.1.2",
+    "oxfmt": "^0.43.0",
+    "oxlint": "^1.58.0",
+    "rolldown": "^1.0.0-rc.13",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.2"
+  }
+}
