@@ -53,26 +53,29 @@ export class WechatBridge {
         .join('\n');
 
       this.log(`收到用户消息：${userText}`, 'info');
-      if (this.currentPending && this.currentPending.msg.text !== userText) {
-        // Clear timeout and remove from pending queue
-        clearTimeout(this.currentPending.timeoutId);
+      // Capture previous pending before checking/assigning new one
+      const previousPending = this.currentPending;
 
-        // If no assistant messages were replied, send fallback
-        if (this.currentPending.repliedCount === 0) {
+      if (previousPending && previousPending.msg.text !== userText) {
+        // Clear timeout for previous pending
+        clearTimeout(previousPending.timeoutId);
+
+        // If no assistant messages were replied for previous pending, send fallback
+        if (previousPending.repliedCount === 0) {
           this.log(
-            `Pi 没有产出可发送的文本回复。${this.currentPending.msg.text}`,
+            `Pi 没有产出可发送的文本回复。${previousPending.msg.text}`,
             'warning',
           );
           await this.bot
             .reply(
-              this.currentPending.msg,
-              `Pi 没有产出可发送的文本回复。${this.currentPending.msg.text}`,
+              previousPending.msg,
+              `Pi 没有产出可发送的文本回复。${previousPending.msg.text}`,
             )
             .catch(() => {});
         }
 
         const pendingIdx = this.pendingMessages.findIndex(
-          (p) => p === this.currentPending,
+          (p) => p === previousPending,
         );
         if (pendingIdx !== -1) {
           this.pendingMessages.splice(pendingIdx, 1);
@@ -83,18 +86,41 @@ export class WechatBridge {
         (pending) => pending.msg.text === userText,
       );
       if (pendingResult) {
-        this.currentPending = pendingResult;
+        // Preserve repliedCount from previous pending if no match
+        if (!this.currentPending || this.currentPending.msg.text !== userText) {
+          const previousRepliedCount = this.currentPending?.repliedCount ?? 0;
+          this.currentPending = pendingResult;
+          // Carry forward repliedCount if this pending was not yet assigned
+          if (this.currentPending.repliedCount === 0) {
+            this.currentPending.repliedCount = previousRepliedCount;
+          }
+        }
         this.log(`开始处理用户消息：${userText}`, 'info');
       }
     } else if (message.role === 'assistant') {
-      // Reply to the current pending message
-      if (!this.currentPending) return;
+      const currentPendingMsg = this.currentPending?.msg.text ?? 'null';
+      this.log(
+        `[DEBUG] assistant 收到，currentPending.msg.text="${currentPendingMsg}"`,
+        'info',
+      );
 
       const assistantMsg = message;
       const textBlocks = assistantMsg.content.filter(
         (c): c is TextContent => c.type === 'text',
       );
       const reply = textBlocks.map((c) => c.text).join('\n\n');
+
+      this.log(`收到助手消息：${reply}`, 'info');
+      this.log(
+        `[DEBUG] content.length=${assistantMsg.content.length}, textBlocks.length=${textBlocks.length}`,
+        'info',
+      );
+
+      // Reply to the current pending message
+      if (!this.currentPending) {
+        this.log('[DEBUG] 没有 currentPending，跳过助手消息', 'warning');
+        return;
+      }
 
       if (reply.trim()) {
         await this.bot
@@ -114,6 +140,8 @@ export class WechatBridge {
           `助手产出非文本内容（${assistantMsg.content.map((c) => c.type).join(', ')}）`,
           'info',
         );
+      } else {
+        this.log('[DEBUG] 助手消息内容为空！repliedCount 不增加', 'warning');
       }
     }
   }
