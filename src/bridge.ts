@@ -37,6 +37,8 @@ export class WechatBridge {
 
     const message = event.message;
 
+    this.log(`收到消息：${message.role}`, 'info');
+
     if (message.role === 'user') {
       // Find the matching pending message and set as current
       const contentArray = Array.isArray(message.content)
@@ -50,6 +52,33 @@ export class WechatBridge {
         .map((c) => c.text)
         .join('\n');
 
+      this.log(`收到用户消息：${userText}`, 'info');
+      if (this.currentPending && this.currentPending.msg.text !== userText) {
+        // Clear timeout and remove from pending queue
+        clearTimeout(this.currentPending.timeoutId);
+
+        // If no assistant messages were replied, send fallback
+        if (this.currentPending.repliedCount === 0) {
+          this.log(
+            `Pi 没有产出可发送的文本回复。${this.currentPending.msg.text}`,
+            'warning',
+          );
+          await this.bot
+            .reply(
+              this.currentPending.msg,
+              `Pi 没有产出可发送的文本回复。${this.currentPending.msg.text}`,
+            )
+            .catch(() => {});
+        }
+
+        const pendingIdx = this.pendingMessages.findIndex(
+          (p) => p === this.currentPending,
+        );
+        if (pendingIdx !== -1) {
+          this.pendingMessages.splice(pendingIdx, 1);
+        }
+      }
+
       const pendingResult = this.pendingMessages.find(
         (pending) => pending.msg.text === userText,
       );
@@ -57,14 +86,11 @@ export class WechatBridge {
         this.currentPending = pendingResult;
         this.log(`开始处理用户消息：${userText}`, 'info');
       }
-      return;
-    }
-
-    if (message.role === 'assistant') {
+    } else if (message.role === 'assistant') {
       // Reply to the current pending message
       if (!this.currentPending) return;
 
-      const assistantMsg = message as AssistantMessage;
+      const assistantMsg = message;
       const textBlocks = assistantMsg.content.filter(
         (c): c is TextContent => c.type === 'text',
       );
@@ -80,57 +106,15 @@ export class WechatBridge {
           `已回复助手消息（第 ${this.currentPending.repliedCount} 条）`,
           'info',
         );
+      } else if (assistantMsg.content.length > 0) {
+        // Assistant produced non-text content (thinking, tool calls, etc.)
+        // Mark as replied so we don't send fallback
+        this.currentPending.repliedCount++;
+        this.log(
+          `助手产出非文本内容（${assistantMsg.content.map((c) => c.type).join(', ')}）`,
+          'info',
+        );
       }
-      return;
-    }
-  }
-
-  /** Process agent_end events to cleanup pending messages */
-  private async onAgentEnd(event: AgentSessionEvent): Promise<void> {
-    if (event.type !== 'agent_end') return;
-
-    // Use currentPending if set, otherwise try to find by text
-    const pendingResult =
-      this.currentPending ??
-      this.pendingMessages.find((pending) => {
-        const msgIdx = event.messages.findLastIndex((m) => {
-          if (m.role !== 'user') return false;
-          const contentArray = Array.isArray(m.content)
-            ? m.content
-            : [m.content];
-          return contentArray.some(
-            (c): c is TextContent =>
-              typeof c === 'object' &&
-              c !== null &&
-              c.type === 'text' &&
-              c.text === pending.msg.text,
-          );
-        });
-        return msgIdx !== -1;
-      });
-
-    if (!pendingResult) return;
-
-    // Clear timeout and remove from pending queue
-    clearTimeout(pendingResult.timeoutId);
-
-    // If no assistant messages were replied, send fallback
-    if (pendingResult.repliedCount === 0) {
-      await this.bot
-        .reply(pendingResult.msg, 'Pi 没有产出可发送的文本回复')
-        .catch(() => {});
-    }
-
-    const pendingIdx = this.pendingMessages.findIndex(
-      (p) => p === pendingResult,
-    );
-    if (pendingIdx !== -1) {
-      this.pendingMessages.splice(pendingIdx, 1);
-    }
-
-    // Clear current pending reference
-    if (this.currentPending === pendingResult) {
-      this.currentPending = null;
     }
   }
 
@@ -186,25 +170,15 @@ export class WechatBridge {
     this.log('微信桥接已启动', 'info');
 
     // Subscribe to message_end events for faster replies
-    this.session!.subscribe((event: AgentSessionEvent) => {
+    this.session?.subscribe((event: AgentSessionEvent) => {
       if (event.type === 'message_end') {
-        void this.onMessageEnd(event).catch((err) => {
-          this.log(`Error in onMessageEnd: ${this.formatError(err)}`, 'error');
-        });
-      } else if (event.type === 'agent_end') {
-        void this.onAgentEnd(event).catch((err) => {
-          this.log(`Error in onAgentEnd: ${this.formatError(err)}`, 'error');
-        });
+        void this.onMessageEnd(event);
       }
     });
 
     // Register message handler using SDK's event system
     this.bot.onMessage(async (msg) => {
-      try {
-        await this.processMessage(msg);
-      } catch (error) {
-        this.log(`处理消息时出错：${this.formatError(error)}`, 'error');
-      }
+      await this.processMessage(msg);
     });
   }
 
@@ -268,24 +242,6 @@ export class WechatBridge {
       return;
     }
 
-    // Send to agent for processing
-    // If there are pending messages, abort them first
-    if (this.pendingMessages.length > 0) {
-      this.log('新会话开始，终止所有待处理的消息', 'info');
-      for (const pending of this.pendingMessages) {
-        clearTimeout(pending.timeoutId);
-        await this.bot
-          .reply(pending.msg, `Aborted: ${pending.msg.text}`)
-          .catch(() => {});
-      }
-      this.pendingMessages = [];
-      this.currentPending = null;
-      await this.session?.abort().catch(() => {});
-    }
-
-    await this.bot.sendTyping(msg.userId).catch(() => {});
-    this.log(`处理消息：${msg.text}`, 'info');
-
     // Create pending entry with timeout
     const pending: PendingMessage = {
       msg,
@@ -308,12 +264,12 @@ export class WechatBridge {
     // Add to pending queue BEFORE calling prompt to handle synchronous agent_end
     this.pendingMessages.push(pending);
 
+    await this.bot.sendTyping(msg.userId).catch(() => {});
+    this.log(`处理消息：${msg.text}`, 'info');
+
     await this.session?.prompt(msg.text, {
       streamingBehavior: 'followUp',
     });
-
-    // Note: We don't remove pending here - onAgentEnd handles cleanup
-    // message_end events handle replies, agent_end handles removal
   }
 
   private async handleNewSessionCommand(msg: IncomingMessage): Promise<void> {
