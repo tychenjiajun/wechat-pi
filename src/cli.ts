@@ -3,7 +3,7 @@
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { WechatBridge } from './bridge.js';
-import { loadClientFromDisk, login, logout } from './login.js';
+import { WeChatBot } from '@wechatbot/wechatbot';
 
 async function main(): Promise<void> {
   const argv = await yargs(hideBin(process.argv))
@@ -44,17 +44,16 @@ async function main(): Promise<void> {
 
   // Handle --logout flag
   if (argv.logout) {
-    await logout();
+    const bot = new WeChatBot({ storage: 'file' });
+    await bot.storage.delete('credentials').catch(() => {});
+    console.log('微信凭证已清除');
     return;
   }
 
-  // Try to load credentials, or prompt login
-  const auth = loadClientFromDisk() ?? (await login());
-
-  if (!auth) {
-    console.error('微信登录失败，无法启动');
-    process.exit(1);
-  }
+  const bot = new WeChatBot({
+    storage: 'file',
+    logLevel: argv.verbose ? 'debug' : 'info',
+  });
 
   const bridge = new WechatBridge(
     {
@@ -63,7 +62,7 @@ async function main(): Promise<void> {
       workDir: argv['work-dir'],
       verbose: argv.verbose,
     },
-    auth,
+    bot,
   );
 
   // Handle --status flag
@@ -72,8 +71,19 @@ async function main(): Promise<void> {
     return;
   }
 
-  // Start the bridge
+  // Login using QR code
+  try {
+    await bot.login();
+  } catch (error) {
+    console.error('微信登录失败，无法启动:', error);
+    process.exit(1);
+  }
+
+  // Start the bridge (register message handlers)
   await bridge.start();
+
+  // Start the bot's message polling loop
+  await bot.start();
 
   // Setup signal handlers for graceful shutdown
   const shutdown = async (signal: string) => {

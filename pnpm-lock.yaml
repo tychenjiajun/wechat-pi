@@ -17,6 +17,9 @@ importers:
       '@mariozechner/pi-coding-agent':
         specifier: latest
         version: 0.65.0(ws@8.20.0)(zod@4.3.6)
+      '@wechatbot/wechatbot':
+        specifier: ^2.0.1
+        version: 2.0.1
       qrcode-terminal:
         specifier: ^0.12.0
         version: 0.12.0
@@ -1304,6 +1307,10 @@ packages:
 
   '@vitest/utils@4.1.2':
     resolution: {integrity: sha512-xw2/TiX82lQHA06cgbqRKFb5lCAy3axQ4H4SoUFhUsg+wztiet+co86IAMDtF6Vm1hc7J6j09oh/rgDn+JdKIQ==}
+
+  '@wechatbot/wechatbot@2.0.1':
+    resolution: {integrity: sha512-MH/jCMEgYYTADa7jKASIrby8dtjdMVAbmosgtYgfhX49mi0Si9LIDM0ecJMg/vw0Lctrgp0t6e75y/XBKScJuQ==}
+    engines: {node: '>=22'}
 
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
@@ -3467,6 +3474,8 @@ snapshots:
       '@vitest/pretty-format': 4.1.2
       convert-source-map: 2.0.0
       tinyrainbow: 3.1.0
+
+  '@wechatbot/wechatbot@2.0.1': {}
 
   agent-base@7.1.4: {}
 
