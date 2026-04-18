@@ -38,7 +38,9 @@ describe("detectType", () => {
   });
 
   it("detects file type", () => {
-    const result = detectType([{ type: MessageItemType.FILE, file_item: { file_name: "doc.pdf" } }]);
+    const result = detectType([
+      { type: MessageItemType.FILE, file_item: { file_name: "doc.pdf" } },
+    ]);
     expect(result).toBe("file");
   });
 

@@ -1,13 +1,28 @@
 {
   "name": "wechat-pi",
   "version": "0.1.0",
-  "type": "module",
   "description": "WeChat bridge for Pi Network AI coding agent",
-  "main": "dist/index.js",
+  "keywords": [
+    "ai-agent",
+    "bridge",
+    "chatgpt",
+    "claude",
+    "coding",
+    "pi",
+    "wechat"
+  ],
+  "license": "MIT",
   "bin": {
     "wechat-pi": "dist/cli.js"
   },
-  "license": "MIT",
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
   "scripts": {
     "build": "rolldown -c rolldown.config.js",
     "dev": "tsx src/cli.ts",
@@ -17,39 +32,24 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "keywords": [
-    "pi",
-    "wechat",
-    "ai-agent",
-    "coding",
-    "bridge",
-    "claude",
-    "chatgpt"
-  ],
-  "files": [
-    "dist",
-    "src",
-    "LICENSE",
-    "README.md"
-  ],
   "dependencies": {
-    "@mariozechner/pi-agent-core": "^0.65.0",
-    "@mariozechner/pi-ai": "^0.65.0",
+    "@mariozechner/pi-agent-core": "^0.67.68",
+    "@mariozechner/pi-ai": "^0.67.68",
     "@mariozechner/pi-coding-agent": "latest",
+    "@wechatbot/wechatbot": "^2.1.1",
     "qrcode-terminal": "^0.12.0",
-    "yargs": "^18.0.0",
-    "@wechatbot/wechatbot": "^2.0.1"
+    "yargs": "^18.0.0"
   },
   "devDependencies": {
-    "@types/node": "^25.5.2",
+    "@types/node": "^25.6.0",
     "@types/qrcode-terminal": "^0.12.2",
     "@types/yargs": "^17.0.35",
-    "@vitest/coverage-v8": "^4.1.2",
-    "oxfmt": "^0.43.0",
-    "oxlint": "^1.58.0",
-    "rolldown": "^1.0.0-rc.13",
+    "@vitest/coverage-v8": "^4.1.4",
+    "oxfmt": "^0.45.0",
+    "oxlint": "^1.60.0",
+    "rolldown": "^1.0.0-rc.16",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.2",
-    "vitest": "^4.1.2"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.4"
   }
 }

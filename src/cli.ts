@@ -1,65 +1,65 @@
 #!/usr/bin/env node
 
-import yargs from 'yargs';
-import { hideBin } from 'yargs/helpers';
-import { WechatBridge } from './bridge.js';
-import { WeChatBot } from '@wechatbot/wechatbot';
+import yargs from "yargs";
+import { hideBin } from "yargs/helpers";
+import { WechatBridge } from "./bridge.js";
+import { WeChatBot } from "@wechatbot/wechatbot";
 
 async function main(): Promise<void> {
   const argv = await yargs(hideBin(process.argv))
-    .scriptName('wechat-pi')
-    .option('no-session', {
-      type: 'boolean',
+    .scriptName("wechat-pi")
+    .option("no-session", {
+      type: "boolean",
       default: false,
-      description: 'Disable session persistence',
+      description: "Disable session persistence",
     })
-    .option('session-dir', {
-      type: 'string',
-      description: 'Directory for session storage',
+    .option("session-dir", {
+      type: "string",
+      description: "Directory for session storage",
     })
-    .option('work-dir', {
-      type: 'string',
-      description: 'Working directory for the agent',
+    .option("work-dir", {
+      type: "string",
+      description: "Working directory for the agent",
     })
-    .option('verbose', {
-      alias: 'v',
-      type: 'boolean',
+    .option("verbose", {
+      alias: "v",
+      type: "boolean",
       default: false,
-      description: 'Enable verbose logging',
+      description: "Enable verbose logging",
     })
-    .option('logout', {
-      type: 'boolean',
+    .option("logout", {
+      type: "boolean",
       default: false,
-      description: 'Clear WeChat credentials and exit',
+      description: "Clear WeChat credentials and exit",
     })
-    .option('status', {
-      type: 'boolean',
+    .option("status", {
+      type: "boolean",
       default: false,
-      description: 'Show bridge status and exit',
+      description: "Show bridge status and exit",
     })
     .strict()
     .help()
-    .alias('h', 'help')
+    .alias("h", "help")
     .parse();
 
   // Handle --logout flag
   if (argv.logout) {
-    const bot = new WeChatBot({ storage: 'file' });
-    await bot.storage.delete('credentials').catch(() => {});
-    console.log('微信凭证已清除');
+    const bot = new WeChatBot({ storage: "file" });
+    await bot.storage.delete("credentials").catch(() => {});
+    console.log("微信凭证已清除");
     return;
   }
 
   const bot = new WeChatBot({
-    storage: 'file',
-    logLevel: argv.verbose ? 'debug' : 'info',
+    storage: "file",
+    logLevel: argv.verbose ? "debug" : "info",
   });
 
   const bridge = new WechatBridge(
     {
-      noSession: argv['no-session'],
-      sessionDir: argv['session-dir'],
-      workDir: argv['work-dir'],
+      noSession: argv["no-session"],
+      sessionDir: argv["session-dir"],
+      workDir: argv["work-dir"],
       verbose: argv.verbose,
     },
     bot,
@@ -75,7 +75,7 @@ async function main(): Promise<void> {
   try {
     await bot.login();
   } catch (error) {
-    console.error('微信登录失败，无法启动:', error);
+    console.error("微信登录失败，无法启动:", error);
     process.exit(1);
   }
 
@@ -92,14 +92,14 @@ async function main(): Promise<void> {
     process.exit(0);
   };
 
-  process.on('SIGINT', () => shutdown('SIGINT'));
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
 
   // Keep the process running
   await new Promise(() => {});
 }
 
 main().catch((error) => {
-  console.error('Fatal error:', error);
+  console.error("Fatal error:", error);
   process.exit(1);
 });

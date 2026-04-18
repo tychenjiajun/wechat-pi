@@ -1,98 +1,144 @@
 # Pi WeChat Agent Bridge
 
-A TypeScript tool that bridges WeChat messaging with Pi's AI coding agent, enabling natural language interaction through WeChat.
+A TypeScript tool that bridges WeChat messaging with [Pi's AI coding agent](https://github.com/mariozechner/pi-coding-agent), enabling natural language interaction with an AI coding assistant through WeChat.
 
-## Features
+[中文版本](./README_zh.md)
 
-- 🔐 Secure WeChat authentication via QR code
-- 💬 Natural language interaction through WeChat messages
-- 🤖 Integration with Pi's AI coding agent
-- 🧪 Comprehensive test coverage for message handling
-- 📦 Modern TypeScript build system with rolldown
+## What is This?
 
-## Installation
+WeChat Pi Bridge allows you to interact with Pi's AI coding agent directly from WeChat. This means you can:
 
-```bash
-npm install -g wechat-pi
-```
+- Send coding instructions and questions to the Pi agent
+- Execute shell commands remotely
+- Manage agent sessions (new session, switch models, compact history)
+- All through familiar WeChat conversations
 
 ## Quick Start
-
-This project provides a command-line interface to interact with Pi's AI coding agent through WeChat.
 
 ### Installation
 
 ```bash
+# Install globally for command-line usage
 npm install -g wechat-pi
+
+# Or run directly with npx
+npx wechat-pi
 ```
 
-### Usage
+### Running the Bridge
 
-1. **Start the bridge**:
-   ```bash
-   wechat-pi
-   ```
+```bash
+# Start the bridge with default settings
+wechat-pi
 
-2. **Scan the QR code** with your WeChat app to authenticate
+# Or development mode (directly from source)
+pnpm dev
+```
 
-3. **Send messages** directly in WeChat:
-   - Regular text: Ask questions or give coding instructions
-   - Shell commands: `!ls` - Execute terminal commands
-   - New session: `/new` - Start a fresh conversation
-   - Change model: `/model claude` - Switch AI models
-   - Compact session: `/compact` - Reduce token usage
+### Authentication
 
-## Command Line Options
+1. Launch the bridge - it will display a QR code in the terminal
+2. Open WeChat and scan the QR code
+3. Once authenticated, you can start sending messages
+
+## Usage
+
+### Sending Messages
+
+After authentication, simply send messages to interact with the Pi agent:
+
+#### Regular Text Messages
+Ask questions or give coding instructions:
+- "How do I read a file in Python?"
+- "Create a function that sorts an array"
+- "What does this code do? [paste code]"
+
+#### Shell Commands
+Execute terminal commands (prefix with `!`):
+```
+!ls -la
+!git status
+!npm test
+```
+
+### Special Commands
+
+These commands control the bridge behavior:
+
+| Command | Description |
+|---------|-------------|
+| `/new` | Start a fresh conversation session |
+| `/model [name]` | List available models or switch to a specific model |
+| `/compact` | Compact conversation history to reduce token usage |
+| `/session` | Show session information (file, ID, messages, tokens, model) |
+| `/name [name]` | Set or display the session name |
+
+### Command Line Options
 
 ```bash
 wechat-pi [options]
 
 Options:
-  --no-session    Disable session persistence
-  --session-dir   Directory for session storage
-  --work-dir      Working directory for the agent
-  --verbose       Enable verbose logging
-  --logout        Clear WeChat credentials and exit
-  --status        Show bridge status and exit
+  --no-session      Disable session persistence (in-memory only)
+  --session-dir    Custom directory for session storage
+  --work-dir       Working directory for the agent (default: current directory)
+  --verbose        Enable verbose logging
+  --logout         Clear WeChat credentials and exit
+  --status         Show bridge status and exit
+  --help           Show help information
 ```
-
-## Message Commands
-
-### Special Commands
-
-- `!command` - Execute shell commands
-- `/new` - Start a new conversation session
-- `/model [name]` - List or switch AI models
-- `/compact [args]` - Compact the conversation history
-
-### Regular Messages
-
-Send any text message to interact with the Pi AI agent. The agent will process your request and send responses back through WeChat.
 
 ## Development
 
 ### Prerequisites
 
 - Node.js >= 16
-- pnpm package manager
+- pnpm (recommended) or npm
 
 ### Setup
 
 ```bash
+# Install dependencies
 pnpm install
-```
 
-### Running Tests
+# Run in development mode
+pnpm dev
 
-```bash
+# Run tests
 pnpm test
-```
 
-### Building
-
-```bash
+# Build for production
 pnpm build
+
+# Run linter
+pnpm lint
 ```
+
+### Project Structure
+
+```
+wechat-pi/
+├── src/
+│   ├── bridge.ts    # Main bridge logic
+│   ├── cli.ts       # Command-line interface
+│   └── types.ts     # TypeScript type definitions
+├── dist/            # Compiled JavaScript
+├── test/            # Test files
+└── package.json    # Package configuration
+```
+
+## How It Works
+
+The bridge acts as a mediator between WeChat messages and the Pi agent:
+
+```
+[WeChat] <──> [WeChat Bot] <──> [Bridge] <──> [Pi Agent Session] <──> [AI Models]
+```
+
+1. **Message Receiving**: The WeChat bot receives messages from authenticated users
+2. **Command Processing**: Special commands (`/new`, `/model`, `!cmd`) are handled directly
+3. **Agent Interaction**: Regular messages are sent to the Pi agent session
+4. **Response Delivery**: Assistant replies are sent back through WeChat
 
 ## License
 
